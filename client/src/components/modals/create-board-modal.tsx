@@ -42,21 +42,28 @@ export function CreateBoardModal({ open, onOpenChange }: CreateBoardModalProps) 
     },
   });
 
-  const onSubmit = (data: FormData) => {
-    const board = addBoard(data.name);
-    
-    // Add default columns
-    addColumn("Todo", "#6366f1", board.id);
-    addColumn("In Progress", "#f59e0b", board.id);
-    addColumn("Done", "#22c55e", board.id);
+  const onSubmit = async (data: FormData) => {
+    try {
+      const board = await addBoard(data.name);
 
-    toast({
-      title: "Board created",
-      description: `"${data.name}" has been created with default columns.`,
-    });
+      // Add default columns
+      await addColumn("Todo", "#6366f1", board.id);
+      await addColumn("In Progress", "#f59e0b", board.id);
+      await addColumn("Done", "#22c55e", board.id);
 
-    form.reset();
-    onOpenChange(false);
+      toast({
+        title: "Board created",
+        description: `"${data.name}" has been created with default columns.`,
+      });
+
+      form.reset();
+      onOpenChange(false);
+    } catch (err: any) {
+      toast({
+        title: "Failed to create board",
+        description: err?.message || String(err),
+      });
+    }
   };
 
   return (
